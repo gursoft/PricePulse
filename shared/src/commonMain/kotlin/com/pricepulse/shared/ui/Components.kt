@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+
 package com.pricepulse.shared.ui
 
 import androidx.compose.foundation.Canvas
