@@ -4,7 +4,7 @@ import UserNotifications
 import Shared
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    static let refreshTaskId = "com.pricepulse.app.refresh"
+    static let refreshTaskId = "com.gursoft.pricepulse.refresh"
 
     func application(
         _ application: UIApplication,

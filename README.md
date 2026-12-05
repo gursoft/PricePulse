@@ -30,26 +30,14 @@ cd iosApp && xcodegen generate && open iosApp.xcodeproj
 
 ## App Store / TestFlight (GitHub Actions)
 
-`.github/workflows/ios.yml` IPA üretir ve istenirse TestFlight'a yükler. Gerekenler:
+Bundle ID: `com.gursoft.pricepulse`, Team ID: `RHDXYR8W8H`. Sertifika ve profil Xcode otomatik imzalama ile App Store Connect API anahtarı üzerinden üretilir.
 
-1. **Apple Developer Program** üyeliği (99 USD/yıl).
-2. developer.apple.com → Identifiers: `com.pricepulse.app` App ID oluştur.
-3. **Apple Distribution** sertifikası oluştur, `.p12` olarak dışa aktar (parola belirle).
-4. **App Store** tipinde Provisioning Profile oluştur (bu App ID + sertifika), `.mobileprovision` indir.
-5. App Store Connect → Users and Access → Integrations → **API Key** oluştur (App Manager yetkisi); `.p8` dosyasını, Key ID ve Issuer ID'yi not et.
-6. App Store Connect'te yeni uygulama kaydı aç (bundle id `com.pricepulse.app`).
-7. Repo → Settings → Secrets and variables → Actions:
+Repo → Settings → Secrets and variables → Actions:
 
 | Secret | İçerik |
 |---|---|
-| `APPLE_TEAM_ID` | 10 haneli Team ID |
-| `IOS_CERT_P12_BASE64` | `base64 -i cert.p12` çıktısı |
-| `IOS_CERT_PASSWORD` | .p12 parolası |
-| `IOS_PROVISION_PROFILE_BASE64` | `base64 -i profile.mobileprovision` çıktısı |
 | `APPSTORE_API_KEY_ID` | API Key ID |
 | `APPSTORE_API_ISSUER_ID` | Issuer ID |
 | `APPSTORE_API_PRIVATE_KEY` | `.p8` dosyasının tam metni |
 
-8. Actions → iOS → **Run workflow** (upload işaretli). Build TestFlight'ta görününce App Store Connect'te sürümü seç, ekran görüntülerini (6.7" 1290x2796), gizlilik politikası URL'sini ve açıklamaları (`docs/store/`) gir, incelemeye gönder.
-
-Secret yoksa workflow yalnızca imzasız simulator derlemesi yapar (kod doğrulaması).
+Sonra Actions → iOS → **Run workflow**. IPA artifact olarak çıkar ve TestFlight'a yüklenir. Secret yoksa yalnızca imzasız simulator derlemesi yapılır.

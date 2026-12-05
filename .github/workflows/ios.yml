@@ -1,14 +1,14 @@
 name: iOS
 
-# Manuel tetiklenir (Actions sekmesi > iOS > Run workflow).
-# upload=true ise IPA TestFlight'a yüklenir; secret'lar README'de anlatılıyor.
+# Manuel tetiklenir (Actions > iOS > Run workflow) veya v* etiketi ile.
+# Secret yoksa yalnızca imzasız simulator derlemesi yapar.
 on:
   workflow_dispatch:
     inputs:
       upload:
         description: "TestFlight'a yükle"
         type: boolean
-        default: false
+        default: true
   push:
     tags: ["v*"]
 
@@ -16,8 +16,12 @@ jobs:
   build:
     runs-on: macos-14
     env:
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      HAS_CERT: env.HAS_CERT == 'true'
+      TEAM_ID: RHDXYR8W8H
+      BUNDLE_ID: com.gursoft.pricepulse
+      HAS_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY != '' }}
+      KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+      ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+      KEY_P8: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,78 +45,61 @@ jobs:
           cd iosApp && xcodegen generate
 
       - name: Simulator derleme kontrolü (imzasız)
-        if: env.HAS_CERT != 'true'
+        if: env.HAS_KEY != 'true'
         run: |
           cd iosApp
           xcodebuild build -project iosApp.xcodeproj -scheme iosApp \
             -sdk iphonesimulator -configuration Debug \
             CODE_SIGNING_ALLOWED=NO -destination 'generic/platform=iOS Simulator'
 
-      - name: Sertifika ve profil
-        if: env.HAS_CERT == 'true'
-        env:
-          CERT_P12: ${{ secrets.IOS_CERT_P12_BASE64 }}
-          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
-          PROFILE: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+      - name: API anahtarı
+        if: env.HAS_KEY == 'true'
         run: |
-          KC=$RUNNER_TEMP/build.keychain-db
-          security create-keychain -p ci "$KC"
-          security set-keychain-settings -lut 21600 "$KC"
-          security unlock-keychain -p ci "$KC"
-          echo "$CERT_P12" | base64 --decode > $RUNNER_TEMP/cert.p12
-          security import $RUNNER_TEMP/cert.p12 -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
-          security set-key-partition-list -S apple-tool:,apple: -k ci "$KC"
-          security list-keychains -d user -s "$KC" login.keychain
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          echo "$PROFILE" | base64 --decode > $RUNNER_TEMP/pp.mobileprovision
-          UUID=$(grep -a -A1 UUID $RUNNER_TEMP/pp.mobileprovision | grep -io '[0-9A-F-]\{36\}' | head -1)
-          NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin <<< "$(security cms -D -i $RUNNER_TEMP/pp.mobileprovision)")
-          cp $RUNNER_TEMP/pp.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
-          echo "PROFILE_NAME=$NAME" >> $GITHUB_ENV
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
 
-      - name: Archive
-        if: env.HAS_CERT == 'true'
+      - name: Archive (otomatik imza)
+        if: env.HAS_KEY == 'true'
         run: |
           cd iosApp
           xcodebuild archive -project iosApp.xcodeproj -scheme iosApp \
             -configuration Release -sdk iphoneos \
             -archivePath $RUNNER_TEMP/PricePulse.xcarchive \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM="$TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION=${{ github.run_number }}
 
       - name: IPA
-        if: env.HAS_CERT == 'true'
+        if: env.HAS_KEY == 'true'
         run: |
           cat > $RUNNER_TEMP/export.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>method</key><string>app-store</string>
+            <key>method</key><string>app-store-connect</string>
             <key>teamID</key><string>$TEAM_ID</string>
-            <key>signingStyle</key><string>manual</string>
-            <key>provisioningProfiles</key><dict><key>com.pricepulse.app</key><string>$PROFILE_NAME</string></dict>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>export</string>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/PricePulse.xcarchive \
-            -exportPath $RUNNER_TEMP/ipa -exportOptionsPlist $RUNNER_TEMP/export.plist
+            -exportPath $RUNNER_TEMP/ipa -exportOptionsPlist $RUNNER_TEMP/export.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER"
 
       - uses: actions/upload-artifact@v4
-        if: env.HAS_CERT == 'true'
+        if: env.HAS_KEY == 'true'
         with:
           name: PricePulse-ipa
           path: ${{ runner.temp }}/ipa/*.ipa
 
       - name: TestFlight yükle
-        if: env.HAS_CERT == 'true' && (github.event_name == 'push' || inputs.upload)
-        env:
-          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
-          ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
-          KEY_P8: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        if: env.HAS_KEY == 'true' && (github.event_name == 'push' || inputs.upload)
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          echo "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
           xcrun altool --upload-app --type ios -f $RUNNER_TEMP/ipa/*.ipa \
             --apiKey "$KEY_ID" --apiIssuer "$ISSUER"

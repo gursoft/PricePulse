@@ -25,7 +25,7 @@ targets:
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pricepulse.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.gursoft.pricepulse
         PRODUCT_NAME: PricePulse
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -37,13 +37,13 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.shopping
-        CODE_SIGN_STYLE: Manual
-        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: RHDXYR8W8H
     info:
       path: iosApp/Info.plist
       properties:
         BGTaskSchedulerPermittedIdentifiers:
-          - com.pricepulse.app.refresh
+          - com.gursoft.pricepulse.refresh
         UIBackgroundModes:
           - fetch
         NSAppTransportSecurity:
