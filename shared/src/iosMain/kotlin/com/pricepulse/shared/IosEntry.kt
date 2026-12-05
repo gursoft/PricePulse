@@ -2,13 +2,17 @@ package com.pricepulse.shared
 
 import androidx.compose.ui.window.ComposeUIViewController
 import kotlinx.coroutines.launch
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.setUnhandledExceptionHook
 import platform.UIKit.UIViewController
 
 /** Swift: IosEntryKt.MainViewController() */
 fun MainViewController(): UIViewController = ComposeUIViewController { App() }
 
 /** Uygulama açılışında bir kez çağrılır. */
+@OptIn(ExperimentalNativeApi::class)
 fun startShared() {
+    setUnhandledExceptionHook { CrashLog.record(it) }
     Store.load()
     I18n.init()
     requestNotificationPermission()

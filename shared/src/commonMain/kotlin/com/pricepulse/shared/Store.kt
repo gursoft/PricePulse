@@ -1,5 +1,6 @@
 package com.pricepulse.shared
 
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +14,21 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** Uygulama genelinde kullanılan arka plan kapsamı. */
-val AppScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+val AppScope = CoroutineScope(
+    SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> CrashLog.record(e) }
+)
+
+/** Beklenmeyen hataları dosyaya yazar; iOS'ta bir sonraki açılışta gösterilir. */
+object CrashLog {
+    fun path() = dataDir().trimEnd('/') + "/last_crash.txt"
+
+    fun record(e: Throwable) {
+        try {
+            writeTextFile(path(), e.stackTraceToString().take(6000))
+        } catch (_: Throwable) {
+        }
+    }
+}
 
 fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
