@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+**/build/
+*.xcodeproj
+xcuserdata/
+.DS_Store
+*.p12
+*.p8
+*.mobileprovision

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B3DF5"/>
+      <stop offset="1" stop-color="#00C2A8"/>
+    </linearGradient>
+    <linearGradient id="tx" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5B3DF5"/>
+      <stop offset="1" stop-color="#00A892"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="240" fill="#FFFFFF"/>
+  <g transform="translate(24,24) scale(1.8889)">
+    <rect width="108" height="108" rx="24" fill="url(#bg)"/>
+    <path fill="#FFFFFF" fill-rule="evenodd"
+          d="M26,54 L40,38 H78 Q82,38 82,42 V66 Q82,70 78,70 H40 Z M34.5,54 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z"/>
+    <path d="M46,54 H54 L58,43 L64,63 L68,54 H77" fill="none" stroke="#5B3DF5"
+          stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="256" y="138" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="800"
+        fill="#1F1B3A" letter-spacing="-2">Price<tspan fill="url(#tx)">Pulse</tspan></text>
+  <text x="260" y="182" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#6B6788"
+        letter-spacing="1">Fiyat düştü mü? Biz takip ederiz.</text>
+</svg>

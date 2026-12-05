@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240">
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="20" y="38" width="64" height="40">
+      <rect x="20" y="38" width="64" height="40" fill="#fff"/>
+      <path d="M46,54 H54 L58,43 L64,63 L68,54 H77" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(20,56) scale(4) translate(-26,-38)">
+    <path mask="url(#cut)" fill="#5B3DF5" fill-rule="evenodd"
+          d="M26,54 L40,38 H78 Q82,38 82,42 V66 Q82,70 78,70 H40 Z M34.5,54 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0 Z"/>
+  </g>
+  <text x="272" y="136" font-family="Helvetica, Arial, sans-serif" font-size="92" font-weight="800"
+        fill="#1F1B3A" letter-spacing="-2">Price<tspan fill="#5B3DF5">Pulse</tspan></text>
+  <text x="276" y="180" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#6B6788"
+        letter-spacing="1">Fiyat düştü mü? Biz takip ederiz.</text>
+</svg>
