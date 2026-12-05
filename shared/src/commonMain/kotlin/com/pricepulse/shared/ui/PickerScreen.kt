@@ -39,6 +39,7 @@ fun PickerScreen(onBack: () -> Unit, onDone: () -> Unit) {
     val url = FormController.state.value.url
     val controller = remember { WebController() }
     var picked by remember { mutableStateOf<Picked?>(null) }
+    var selecting by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -58,8 +59,24 @@ fun PickerScreen(onBack: () -> Unit, onDone: () -> Unit) {
             Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                 val p = picked
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val setMode = { on: Boolean ->
+                            selecting = on
+                            controller.evaluate?.invoke("window.__ppMode && window.__ppMode(" + on + ");")
+                        }
+                        if (!selecting) {
+                            Button(onClick = { setMode(false) }) { Text(t("mode_browse")) }
+                            OutlinedButton(onClick = { setMode(true) }) { Text(t("mode_select")) }
+                        } else {
+                            OutlinedButton(onClick = { setMode(false) }) { Text(t("mode_browse")) }
+                            Button(onClick = { setMode(true) }) { Text(t("mode_select")) }
+                        }
+                    }
                     if (p == null) {
-                        Text(t("picker_hint"), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            t(if (selecting) "picker_hint_select" else "picker_hint"),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     } else {
                         Text(t("picker_selected", p.text.take(60)), style = MaterialTheme.typography.bodySmall)
                         if (p.price != null) {

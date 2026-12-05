@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -173,5 +174,30 @@ private fun FlagButton(flag: String, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(flag, fontSize = 20.sp)
+    }
+}
+
+/** Uygulama logosu: fiyat etiketi + nabız çizgisi (çubuğun rengine göre). */
+@Composable
+fun AppLogo(tint: Color, cutout: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(width = 35.dp, height = 20.dp)) {
+        val k = size.width / 56f
+        fun x(v: Float) = (v - 26f) * k
+        fun y(v: Float) = (v - 38f) * k
+        val tag = Path().apply {
+            fillType = PathFillType.EvenOdd
+            moveTo(x(26f), y(54f)); lineTo(x(40f), y(38f)); lineTo(x(78f), y(38f))
+            quadraticBezierTo(x(82f), y(38f), x(82f), y(42f))
+            lineTo(x(82f), y(66f))
+            quadraticBezierTo(x(82f), y(70f), x(78f), y(70f))
+            lineTo(x(40f), y(70f)); close()
+            addOval(androidx.compose.ui.geometry.Rect(x(34.5f), y(50.5f), x(41.5f), y(57.5f)))
+        }
+        drawPath(tag, tint)
+        val pulse = Path().apply {
+            moveTo(x(46f), y(54f)); lineTo(x(54f), y(54f)); lineTo(x(58f), y(43f))
+            lineTo(x(64f), y(63f)); lineTo(x(68f), y(54f)); lineTo(x(77f), y(54f))
+        }
+        drawPath(pulse, cutout, style = Stroke(width = 3.6f * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

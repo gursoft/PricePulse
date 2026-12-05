@@ -9,6 +9,13 @@ object PickerScript {
 (function(){
   if (window.__ppInstalled) return; window.__ppInstalled = true;
   var last = null;
+  var selOn = false;
+  try { selOn = sessionStorage.getItem('__pp_sel') === '1'; } catch(e) {}
+  window.__ppMode = function(on){
+    selOn = !!on;
+    try { sessionStorage.setItem('__pp_sel', on ? '1' : '0'); } catch(e) {}
+    if(!on && window.__ppClear) window.__ppClear();
+  };
   function post(a,b,c){
     if (window.Android && window.Android.onPick) { window.Android.onPick(a,b,c); }
     else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pp) {
@@ -48,6 +55,7 @@ object PickerScript {
   function txt(n){ return ((n.innerText||n.textContent)||'').trim(); }
   window.__ppClear = function(){ if(last){ last.style.outline=last.__po||''; last=null; } };
   document.addEventListener('click', function(e){
+    if(!selOn) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     var t=e.target;
     while(t.parentElement && t.parentElement!==document.body){

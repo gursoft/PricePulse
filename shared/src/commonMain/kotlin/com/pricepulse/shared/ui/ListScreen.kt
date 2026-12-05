@@ -70,7 +70,16 @@ fun ListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onEdit: (Long) -> Unit
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("PricePulse", fontWeight = FontWeight.ExtraBold) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AppLogo(
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            cutout = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("PricePulse", fontWeight = FontWeight.ExtraBold)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
