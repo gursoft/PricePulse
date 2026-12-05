@@ -42,6 +42,7 @@ targets:
     info:
       path: iosApp/Info.plist
       properties:
+        CADisableMinimumFrameDurationOnPhone: true
         BGTaskSchedulerPermittedIdentifiers:
           - com.gursoft.pricepulse.refresh
         UIBackgroundModes:
