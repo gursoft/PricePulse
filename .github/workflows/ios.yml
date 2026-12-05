@@ -56,7 +56,11 @@ jobs:
         if: env.HAS_KEY == 'true'
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
-          echo "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          F=~/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8
+          # Yapıştırma sırasında bozulan satır sonlarını / boşlukları / başlıkları düzelt
+          BODY=$(printf '%s' "$KEY_P8" | tr -d '\r' | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d ' \n\t"')
+          { echo "-----BEGIN PRIVATE KEY-----"; echo "$BODY" | fold -w 64; echo "-----END PRIVATE KEY-----"; } > "$F"
+          openssl pkey -in "$F" -noout && echo "anahtar gecerli (${#BODY} karakter)"
 
       - name: Archive (otomatik imza)
         if: env.HAS_KEY == 'true'
