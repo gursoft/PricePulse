@@ -30,7 +30,7 @@ object PriceChecker {
     /** Bir URL'yi kontrol eder, değişiklik varsa kaydeder, hedefe ulaşıldıysa bildirim gönderir. */
     suspend fun check(item: TrackedItem): TrackedItem = lock.withLock {
         val rules = Store.rulesFor(Fmt.host(item.url))
-        val r = PriceFetcher.fetch(item.url, item.selector, allowWebView = true, rules = rules)
+        val r = PriceFetcher.fetch(item.url, item.selector, allowWebView = true, rules = rules, expected = item.currentPrice)
         val now = nowMillis()
 
         // Kontrol sürerken kullanıcı kaydı düzenlemiş/silmiş olabilir: güncel halini al.

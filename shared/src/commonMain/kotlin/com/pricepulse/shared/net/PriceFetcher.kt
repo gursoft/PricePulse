@@ -35,10 +35,23 @@ object PriceFetcher {
         url: String,
         selector: String?,
         allowWebView: Boolean = true,
-        rules: List<String> = emptyList()
+        rules: List<String> = emptyList(),
+        expected: Double? = null
     ): FetchResult {
         var error: String? = null
         var last: FetchResult? = null
+
+        // Kullanıcı bir öğeyi işaretlediyse seçici, işaretlendiği render edilmiş sayfaya göredir:
+        // önce WebView'da çalıştır. Statik HTML yapısı farklı olabilir (yanlış öğeyi seçer).
+        val marked = !selector.isNullOrBlank()
+        if (marked && allowWebView) {
+            val rendered = renderPage(url, listOfNotNull(selector) + rules)
+            if (rendered != null) {
+                val r = detectAll(rendered, url, selector, rules)
+                if (r.price != null) return r
+                last = r
+            }
+        }
 
         val html = try {
             download(url)
@@ -50,11 +63,14 @@ object PriceFetcher {
         }
         if (html != null) {
             val r = detectAll(html, url, selector, rules)
-            if (r.price != null) return r
-            last = r
+            // İşaretli fiyat varken statik sonuç beklenen fiyattan çok saparsa güvenme.
+            val sane = !marked || expected == null || r.price == null ||
+                kotlin.math.abs(r.price - expected) <= expected * 0.5
+            if (r.price != null && sane) return r
+            if (last == null) last = r.copy(price = null)
         }
 
-        if (allowWebView) {
+        if (allowWebView && !marked) {
             val rendered = renderPage(url, listOfNotNull(selector) + rules)
             if (rendered != null) {
                 error = null // sayfa yüklendi; sorun indirme değil, fiyatın bulunamaması
