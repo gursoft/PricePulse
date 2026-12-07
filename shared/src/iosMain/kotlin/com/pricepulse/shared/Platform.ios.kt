@@ -213,6 +213,10 @@ actual fun PlatformWebView(
             )
             val wv = WKWebView(frame = cgRect(), configuration = cfg)
             wv.customUserAgent = IOS_UA
+            wv.scrollView.setScrollEnabled(true)
+            wv.scrollView.setBounces(true)
+            wv.scrollView.setAlwaysBounceVertical(true)
+            wv.setAllowsBackForwardNavigationGestures(false)
             controller.evaluate = { js -> wv.evaluateJavaScript(js, null) }
             controller.title = { wv.title }
             NSURL.URLWithString(url)?.let { wv.loadRequest(NSURLRequest.requestWithURL(it)) }

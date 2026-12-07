@@ -71,6 +71,13 @@ fun PickerScreen(onBack: () -> Unit, onDone: () -> Unit) {
                             OutlinedButton(onClick = { setMode(false) }) { Text(t("mode_browse")) }
                             Button(onClick = { setMode(true) }) { Text(t("mode_select")) }
                         }
+                        // Kaydırma yedeği: dokunmayla kaydırma çalışmasa da sayfa buradan hareket eder.
+                        OutlinedButton(onClick = {
+                            controller.evaluate?.invoke("window.scrollBy({top:-Math.round(window.innerHeight*0.7),behavior:'smooth'});")
+                        }) { Text("▲") }
+                        OutlinedButton(onClick = {
+                            controller.evaluate?.invoke("window.scrollBy({top:Math.round(window.innerHeight*0.7),behavior:'smooth'});")
+                        }) { Text("▼") }
                     }
                     if (p == null) {
                         Text(
